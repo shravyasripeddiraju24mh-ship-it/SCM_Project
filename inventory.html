@@ -1,0 +1,626 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</head>
+
+
+<body>
+<div class="container my-5">
+    <h1 class="text-center mb-5 text-primary">Inventory Management Dashboard</h1>
+    <style>
+  .metrics-section {
+    background: linear-gradient(180deg, #fcfcff, #f5f8fa);
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(120, 120, 180, 0.15);
+    overflow: hidden;
+  }
+  .metric-card {
+    background: #ffffffdd;
+    border-radius: 14px;
+    border: 1px solid rgba(140,160,200,0.12);
+    padding: 1rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+  }
+  .metric-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(80,100,160,0.15);
+  }
+  .fade-in-up {
+    opacity: 0;
+    transform: translateY(10px);
+    animation: fadeInUp 800ms ease forwards;
+  }
+  @keyframes fadeInUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .metric-title { font-weight: 600; color: #334155; }
+  .metric-desc { font-size: .9rem; color: #6b7280; }
+      .inv-hero {
+        background: linear-gradient(180deg, #f8f5ff, #f0fbff);
+        border-radius: 16px;
+        box-shadow: 0 10px 28px rgba(80, 90, 140, 0.08);
+        overflow: hidden;
+      }
+      .fade-in-up {
+        opacity: 0;
+        transform: translateY(8px);
+        animation: fadeInUp 600ms ease forwards;
+      }
+      @keyframes fadeInUp {
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .metric-badge { font-weight: 600; letter-spacing: .2px; }
+      .pastel-card { background: #ffffffc9; border: 1px solid rgba(120,140,200,0.12); border-radius: 14px; }
+      .mini-muted { font-size: .9rem; color: #6b7280; }
+    </style>
+      <div class="position-absolute top-0 end-0 p-3 d-flex">
+        <a href="home.html" class="btn btn-primary me-2 d-flex align-items-center">
+          <i class="bi bi-house-door-fill me-1"></i> Home
+        </a>
+        <a href="login.html" class="btn btn-danger d-flex align-items-center">
+          <i class="bi bi-box-arrow-right me-1"></i> Logout
+        </a>
+      </div>
+    <div class="inv-hero p-4 p-md-5 mb-4 fade-in-up">
+      <div class="row g-4 align-items-start">
+        <div class="col-lg-7">
+          <h2 class="mb-2 text-primary">Inventory — Case Study: Guarding Tesla’s Rare Earths</h2>
+          <p class="mini-muted mb-3">
+            <span class="badge bg-primary-subtle text-primary-emphasis metric-badge me-2">Focus</span>
+            Lithium, Cobalt, Nickel (for batteries & motors)
+          </p>
+
+          <p class="text-muted mb-3">
+            Tesla’s production can slow down if rare earth materials arrive late or in lower-than-expected quantities.
+            This page turns inventory into a <em>protective buffer</em>: it watches critical stock, predicts shortfalls,
+            and triggers replenishment <em>before</em> lines are at risk of stopping.
+          </p>
+
+          <p class="text-muted mb-4">
+            Our <strong>solution spotlight</strong> here is simple and powerful:
+            <strong>Safety Stock + Reorder Point</strong>. We set a smart buffer for lithium/cobalt/nickel and a clear trigger
+            to reorder. Even if suppliers slip or shipping routes change, production keeps moving.
+          </p>
+
+          <!-- Solution Spotlight -->
+          <div class="pastel-card p-3 p-md-4 mb-3">
+            <div class="d-flex align-items-center mb-2">
+              <span class="badge bg-success-subtle text-success-emphasis metric-badge me-2">Solution Spotlight</span>
+              <h5 class="mb-0">Safety Stock & Reorder Point (R<sub>OP</sub>)</h5>
+            </div>
+            <p class="mb-3 mini-muted">
+              Enter a few knowns (daily demand, lead time, variability, service target) and we’ll compute the
+              <strong>safety stock</strong> and the <strong>reorder point</strong> that keeps Gigafactories protected.
+            </p>
+
+            <!-- Inputs -->
+            <form class="row g-3" oninput="inv_calc()">
+              <div class="col-6 col-md-4">
+                <label class="form-label mini-muted">Avg Daily Demand (units)</label>
+                <input id="avgDemand" type="number" class="form-control" value="1200" min="0" step="1">
+              </div>
+              <div class="col-6 col-md-4">
+                <label class="form-label mini-muted">Lead Time (days)</label>
+                <input id="leadTime" type="number" class="form-control" value="15" min="0" step="1">
+              </div>
+              <div class="col-6 col-md-4">
+                <label class="form-label mini-muted">Demand Std Dev (units/day)</label>
+                <input id="sdDemand" type="number" class="form-control" value="250" min="0" step="1">
+              </div>
+              <div class="col-6 col-md-4">
+                <label class="form-label mini-muted">Lead Time Std Dev (days)</label>
+                <input id="sdLT" type="number" class="form-control" value="3" min="0" step="0.1">
+              </div>
+              <div class="col-6 col-md-4">
+                <label class="form-label mini-muted">Service Level (Z-value)</label>
+                <select id="zValue" class="form-select">
+                  <option value="1.28">90% (Z=1.28)</option>
+                  <option value="1.645" selected>95% (Z=1.645)</option>
+                  <option value="1.96">97.5% (Z=1.96)</option>
+                  <option value="2.33">99% (Z=2.33)</option>
+                </select>
+              </div>
+            </form>
+
+            <!-- Outputs -->
+            <div class="row g-3 mt-1">
+              <div class="col-md-4">
+                <div class="card pastel-card p-3 h-100">
+                  <div class="mini-muted">Safety Stock (units)</div>
+                  <div class="fs-4 fw-semibold" id="ssOut">—</div>
+                  <div class="mini-muted">Buffer for demand & lead-time variability</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card pastel-card p-3 h-100">
+                  <div class="mini-muted">Reorder Point R<sub>OP</sub> (units)</div>
+                  <div class="fs-4 fw-semibold" id="ropOut">—</div>
+                  <div class="mini-muted">Trigger level to place the order</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="card pastel-card p-3 h-100">
+                  <div class="mini-muted">Days of Buffer (approx)</div>
+                  <div class="fs-4 fw-semibold" id="dobOut">—</div>
+                  <div class="mini-muted">Safety stock ÷ avg daily demand</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mt-3">
+              <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#calcHowModal">
+                How we calculate
+              </button>
+              <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#beforeAfterModal">
+                Before vs After (sample)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right side: quick takeaways -->
+        <div class="col-lg-5">
+          <div class="pastel-card p-3 p-md-4 h-100">
+            <h5 class="mb-2">Why this works (in plain English)</h5>
+            <ul class="mini-muted mb-3">
+              <li><strong>Predictable trigger:</strong> R<sub>OP</sub> tells us exactly when to order—no guesswork.</li>
+              <li><strong>Shock absorber:</strong> Safety stock covers late ships or sudden demand spikes.</li>
+              <li><strong>Fewer stoppages:</strong> Factories run steadily even when supply is choppy.</li>
+              <li><strong>Cash conscious:</strong> Buffer is right-sized to your risk tolerance (service level).</li>
+            </ul>
+            <div class="alert alert-info py-2 mini-muted mb-0">
+              Tip: Start at 95% service, then tune Z up/down as suppliers prove reliability.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal fade" id="calcHowModal" tabindex="-1" aria-labelledby="calcHowLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 id="calcHowLabel" class="modal-title">How we calculate Safety Stock & Reorder Point</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body mini-muted">
+            <p><strong>Inputs</strong>: average daily demand (D), lead time in days (L), demand std dev (σ<sub>D</sub>), lead time std dev (σ<sub>L</sub>), service level Z.</p>
+            <p class="mb-2"><strong>Safety Stock</strong> (covers both demand & lead-time variability):</p>
+            <pre class="bg-light p-3 rounded-3 mb-3">SS = Z × √( σ<sub>D</sub>² × L  +  (D² × σ<sub>L</sub>²) )</pre>
+            <p class="mb-2"><strong>Reorder Point</strong> (trigger level):</p>
+            <pre class="bg-light p-3 rounded-3">R<sub>OP</sub> = D × L  +  SS</pre>
+            <p class="mt-3">We also show an approximate <em>Days of Buffer</em> = SS ÷ D. Tune Z to balance service vs. inventory cost.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal fade" id="beforeAfterModal" tabindex="-1" aria-labelledby="beforeAfterLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 id="beforeAfterLabel" class="modal-title">Before vs After — What changes when we add the buffer?</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body mini-muted">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <div class="card pastel-card p-3 h-100">
+                  <h6 class="mb-2 text-danger">Before (minimal buffer)</h6>
+                  <ul class="mb-0">
+                    <li>~10 days buffer on lithium</li>
+                    <li>~85% in-stock service</li>
+                    <li>Higher risk of line stoppage</li>
+                    <li>Expedited freight more frequent</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="card pastel-card p-3 h-100">
+                  <h6 class="mb-2 text-success">After (right-sized buffer)</h6>
+                  <ul class="mb-0">
+                    <li>~20 days buffer on lithium</li>
+                    <li>~98% in-stock service</li>
+                    <li>Stabler production schedule</li>
+                    <li>Lower expedites & firefighting</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <hr class="my-3">
+            <p class="mb-1"><strong>Assumptions (illustrative):</strong></p>
+            <ul class="mb-0">
+              <li>Daily demand and lead time variability reflect recent supplier performance.</li>
+              <li>Service target set at 95% (tunable as reliability improves).</li>
+              <li>Numbers are placeholders for demo; use your live data on this page to compute exact values.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+<!-- Metric 1 Modal with Calculator -->
+<div class="modal fade" id="metric1" tabindex="-1" aria-labelledby="metric1Label" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="metric1Label">Inventory Turnover Ratio</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Formula:</strong> <code>Inventory Turnover = COGS ÷ Average Inventory</code></p>
+        
+        <!-- Inputs -->
+        <div class="mb-3">
+          <label>Cost of Goods Sold (COGS)</label>
+          <input type="number" id="cogs1" class="form-control" placeholder="Enter COGS (₹)">
+        </div>
+        <div class="mb-3">
+          <label>Beginning Inventory</label>
+          <input type="number" id="beginInv1" class="form-control" placeholder="Enter Beginning Inventory (₹)">
+        </div>
+        <div class="mb-3">
+          <label>Ending Inventory</label>
+          <input type="number" id="endInv1" class="form-control" placeholder="Enter Ending Inventory (₹)">
+        </div>
+
+        <!-- Button -->
+        <button class="btn btn-primary" onclick="calcTurnover()">Calculate</button>
+
+        <!-- Output -->
+        <div id="output1" class="mt-3 alert alert-info" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Metric 2: Days Sales of Inventory (DSI) -->
+<div class="modal fade" id="metric2" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Days Sales of Inventory (DSI)</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Formula:</strong> <code>DSI = (Average Inventory ÷ COGS) × 365</code></p>
+        <div class="mb-3">
+          <label>Average Inventory (₹)</label>
+          <input type="number" id="avgInv2" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label>COGS (₹)</label>
+          <input type="number" id="cogs2" class="form-control">
+        </div>
+        <button class="btn btn-primary" onclick="calcDSI()">Calculate</button>
+        <div id="output2" class="mt-3 alert alert-info" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Metric 3: Stockout Rate -->
+<div class="modal fade" id="metric3" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Stockout Rate</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Formula:</strong> <code>Stockout Rate = (Stockouts ÷ Total Orders) × 100</code></p>
+        <div class="mb-3">
+          <label>Number of Stockouts</label>
+          <input type="number" id="stockouts3" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label>Total Orders</label>
+          <input type="number" id="orders3" class="form-control">
+        </div>
+        <button class="btn btn-primary" onclick="calcStockout()">Calculate</button>
+        <div id="output3" class="mt-3 alert alert-info" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Metric 4: Carrying Cost -->
+<div class="modal fade" id="metric4" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Carrying Cost of Inventory</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Formula:</strong> <code>Carrying Cost % = (Carrying Costs ÷ Inventory Value) × 100</code></p>
+        <div class="mb-3">
+          <label>Total Carrying Costs (₹)</label>
+          <input type="number" id="costs4" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label>Total Inventory Value (₹)</label>
+          <input type="number" id="invValue4" class="form-control">
+        </div>
+        <button class="btn btn-primary" onclick="calcCarrying()">Calculate</button>
+        <div id="output4" class="mt-3 alert alert-info" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Metric 5: Fill Rate -->
+<div class="modal fade" id="metric5" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Fill Rate</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Formula:</strong> <code>Fill Rate = (Fulfilled ÷ Total Orders) × 100</code></p>
+        <div class="mb-3">
+          <label>Orders Fulfilled</label>
+          <input type="number" id="fulfilled5" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label>Total Orders</label>
+          <input type="number" id="orders5" class="form-control">
+        </div>
+        <button class="btn btn-primary" onclick="calcFill()">Calculate</button>
+        <div id="output5" class="mt-3 alert alert-info" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Metric 6: Order Accuracy -->
+<div class="modal fade" id="metric6" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Order Accuracy</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Formula:</strong> <code>Order Accuracy = (Error-Free ÷ Total Orders) × 100</code></p>
+        <div class="mb-3">
+          <label>Error-Free Orders</label>
+          <input type="number" id="correct6" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label>Total Orders</label>
+          <input type="number" id="orders6" class="form-control">
+        </div>
+        <button class="btn btn-primary" onclick="calcAccuracy()">Calculate</button>
+        <div id="output6" class="mt-3 alert alert-info" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Metric 7: Backorder Rate -->
+<div class="modal fade" id="metric7" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Backorder Rate</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Formula:</strong> <code>Backorder Rate = (Backordered ÷ Ordered Items) × 100</code></p>
+        <div class="mb-3">
+          <label>Backordered Items</label>
+          <input type="number" id="back7" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label>Total Ordered Items</label>
+          <input type="number" id="total7" class="form-control">
+        </div>
+        <button class="btn btn-primary" onclick="calcBackorder()">Calculate</button>
+        <div id="output7" class="mt-3 alert alert-info" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Metric 8: GMROI -->
+<div class="modal fade" id="metric8" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Gross Margin Return on Inventory (GMROI)</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Formula:</strong> <code>GMROI = Gross Margin ÷ Average Inventory</code></p>
+        <div class="mb-3">
+          <label>Gross Margin (₹)</label>
+          <input type="number" id="margin8" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label>Average Inventory (₹)</label>
+          <input type="number" id="avgInv8" class="form-control">
+        </div>
+        <button class="btn btn-primary" onclick="calcGMROI()">Calculate</button>
+        <div id="output8" class="mt-3 alert alert-info" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Metric 9: Service Level -->
+<div class="modal fade" id="metric9" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Service Level</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Formula:</strong> <code>Service Level = (On-Time ÷ Total Orders) × 100</code></p>
+        <div class="mb-3">
+          <label>On-Time Deliveries</label>
+          <input type="number" id="onTime9" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label>Total Orders</label>
+          <input type="number" id="orders9" class="form-control">
+        </div>
+        <button class="btn btn-primary" onclick="calcService()">Calculate</button>
+        <div id="output9" class="mt-3 alert alert-info" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Metric 10: Dead Stock -->
+<div class="modal fade" id="metric10" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Dead Stock</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Formula:</strong> <code>Dead Stock % = (Unsellable ÷ Total Inventory) × 100</code></p>
+        <div class="mb-3">
+          <label>Unsellable Inventory (₹)</label>
+          <input type="number" id="unsell10" class="form-control">
+        </div>
+        <div class="mb-3">
+          <label>Total Inventory (₹)</label>
+          <input type="number" id="total10" class="form-control">
+        </div>
+        <button class="btn btn-primary" onclick="calcDead()">Calculate</button>
+        <div id="output10" class="mt-3 alert alert-info" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+
+<script>
+  function calcDSI(){
+    let inv = parseFloat(document.getElementById("avgInv2").value);
+    let cogs = parseFloat(document.getElementById("cogs2").value);
+    if(isNaN(inv)||isNaN(cogs)) return alert("Enter values");
+    let dsi = ((inv/cogs)*365).toFixed(1);
+    let msg = dsi<60? "Efficient inventory flow 🚀" : "Inventory holding is too long ⚠️";
+    showOutput("output2",`DSI = ${dsi} days<br>${msg}`);
+  }
+  
+  function calcStockout(){
+    let s = parseFloat(document.getElementById("stockouts3").value);
+    let t = parseFloat(document.getElementById("orders3").value);
+    let rate = ((s/t)*100).toFixed(2);
+    let msg = rate<3? "Healthy stock availability ✅" : "Frequent stockouts ⚠️";
+    showOutput("output3",`Stockout Rate = ${rate}%<br>${msg}`);
+  }
+  
+  function calcCarrying(){
+    let c = parseFloat(document.getElementById("costs4").value);
+    let v = parseFloat(document.getElementById("invValue4").value);
+    let rate = ((c/v)*100).toFixed(2);
+    let msg = rate<15? "Acceptable carrying cost ✅" : "High carrying cost ⚠️";
+    showOutput("output4",`Carrying Cost = ${rate}%<br>${msg}`);
+  }
+  
+  function calcFill(){
+    let f = parseFloat(document.getElementById("fulfilled5").value);
+    let o = parseFloat(document.getElementById("orders5").value);
+    let rate = ((f/o)*100).toFixed(2);
+    let msg = rate>95? "Excellent fulfillment 🚀" : "Needs improvement ⚠️";
+    showOutput("output5",`Fill Rate = ${rate}%<br>${msg}`);
+  }
+  
+  function calcAccuracy(){
+    let c = parseFloat(document.getElementById("correct6").value);
+    let o = parseFloat(document.getElementById("orders6").value);
+    let rate = ((c/o)*100).toFixed(2);
+    let msg = rate>98? "Great accuracy 🚀" : "Check process errors ⚠️";
+    showOutput("output6",`Order Accuracy = ${rate}%<br>${msg}`);
+  }
+  
+  function calcBackorder(){
+    let b = parseFloat(document.getElementById("back7").value);
+    let t = parseFloat(document.getElementById("total7").value);
+    let rate = ((b/t)*100).toFixed(2);
+    let msg = rate<5? "Low backorders ✅" : "Too many backorders ⚠️";
+    showOutput("output7",`Backorder Rate = ${rate}%<br>${msg}`);
+  }
+  
+  function calcGMROI(){
+    let m = parseFloat(document.getElementById("margin8").value);
+    let i = parseFloat(document.getElementById("avgInv8").value);
+    let gmroi = (m/i).toFixed(2);
+    let msg = gmroi>2? "Profitable inventory 🚀" : "Low returns ⚠️";
+    showOutput("output8",`GMROI = ${gmroi}<br>${msg}`);
+  }
+  
+  function calcService(){
+    let on = parseFloat(document.getElementById("onTime9").value);
+    let o = parseFloat(document.getElementById("orders9").value);
+    let rate = ((on/o)*100).toFixed(2);
+    let msg = rate>95? "Excellent service level 🚀" : "Below customer expectations ⚠️";
+    showOutput("output9",`Service Level = ${rate}%<br>${msg}`);
+  }
+  
+  function calcDead(){
+    let u = parseFloat(document.getElementById("unsell10").value);
+    let t = parseFloat(document.getElementById("total10").value);
+    let rate = ((u/t)*100).toFixed(2);
+    let msg = rate<5? "Healthy inventory ✅" : "Too much dead stock ⚠️";
+    showOutput("output10",`Dead Stock = ${rate}%<br>${msg}`);
+  }
+  
+  function showOutput(id,msg){
+    let el=document.getElementById(id);
+    el.style.display="block";
+    el.innerHTML=`<strong>Result:</strong> ${msg}`;
+  }
+
+function calcTurnover() {
+  let cogs = parseFloat(document.getElementById("cogs1").value);
+  let begin = parseFloat(document.getElementById("beginInv1").value);
+  let end = parseFloat(document.getElementById("endInv1").value);
+  if (isNaN(cogs) || isNaN(begin) || isNaN(end)) {
+    alert("Please enter all values");
+    return;
+  }
+  let avgInv = (begin + end) / 2;
+  let turnover = (cogs / avgInv).toFixed(2);
+  let interpretation = turnover > 6 ? "Excellent inventory efficiency 🚀" : 
+                       turnover >= 3 ? "Moderate efficiency ⚖️" : "Low efficiency, needs improvement ⚠️";
+  document.getElementById("output1").style.display = "block";
+  document.getElementById("output1").innerHTML = `<strong>Result:</strong> Inventory Turnover = ${turnover} times<br><em>${interpretation}</em>`;
+}
+      function inv_calc() {
+        const D  = parseFloat(document.getElementById('avgDemand')?.value || 0);
+        const L  = parseFloat(document.getElementById('leadTime')?.value || 0);
+        const sD = parseFloat(document.getElementById('sdDemand')?.value || 0);
+        const sL = parseFloat(document.getElementById('sdLT')?.value || 0);
+        const Z  = parseFloat(document.getElementById('zValue')?.value || 0);
+
+        const variance = (sD * sD * L) + (D * D * sL * sL);
+        const SS = Z * Math.sqrt(Math.max(variance, 0));
+        const ROP = (D * L) + SS;
+        const DoB = D > 0 ? (SS / D) : 0;
+
+        const fmt = (n) => isFinite(n) ? Math.round(n).toLocaleString() : '—';
+        document.getElementById('ssOut').textContent  = fmt(SS);
+        document.getElementById('ropOut').textContent = fmt(ROP);
+        document.getElementById('dobOut').textContent = isFinite(DoB) ? DoB.toFixed(1) + ' days' : '—';
+      }
+      document.addEventListener('DOMContentLoaded', inv_calc);
+    </script>
+</body>
+</html>

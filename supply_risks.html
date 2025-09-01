@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Supply Risks — Tesla Virtual Supply Chain Playbook</title>
+
+  <!-- Bootstrap & Chart.js -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      background: #fbf8ff;
+      font-family: "Segoe UI", sans-serif;
+      color: #2b2b2b;
+    }
+    .topbar {
+      position: relative;
+      padding: 18px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      background: linear-gradient(180deg,#ffffff,#f3f8ff);
+      box-shadow: 0 6px 18px rgba(30,60,120,0.06);
+    }
+    .page-title { color: #2a4365; }
+    .method-card {
+      background: linear-gradient(180deg,#fffefe,#fff9f4);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 6px 18px rgba(20,40,80,0.04);
+      border-left: 6px solid rgba(105,140,255,0.12);
+    }
+    .btn-solution { margin-right:8px; }
+    .severity-badge { font-weight:600; }
+    .search-box { width:100%; }
+    .tag { font-size:0.85rem; margin-right:6px; padding:4px 8px; border-radius:10px; background:#eef2ff; color:#2a2a72; }
+    footer { margin-top:36px; text-align:center; font-size:0.9rem; color:#6b6b6b; padding:18px 0; }
+    .top-right-actions { position:absolute; right:18px; top:18px; }
+    @media (max-width:767px) {
+      .top-right-actions { position:static; margin-top:10px; display:flex; gap:8px; }
+    }
+  </style>
+  <style>
+    .supplyrisk-hero {
+      background: linear-gradient(180deg, #fefefe, #f6f9fc);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(120, 120, 180, 0.15);
+      overflow: hidden;
+    }
+    .fade-in-up {
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeInUp 800ms ease forwards;
+    }
+    @keyframes fadeInUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pastel-card {
+      background: #ffffffdd;
+      border-radius: 14px;
+      border: 1px solid rgba(140,160,200,0.12);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .pastel-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(80,100,160,0.15);
+    }
+    .mini-muted { font-size: .9rem; color: #6b7280; }
+  </style>
+</head>
+<body class="container py-4">
+
+  <div class="topbar">
+    <div class="d-flex align-items-start justify-content-between">
+      <div>
+        <h2 class="page-title mb-1">Supply Risks — Tesla Virtual Supply Chain Playbook</h2>
+        <div class="supplyrisk-hero p-4 p-md-5 mb-4 fade-in-up">
+          <h2 class="text-danger mb-3">Supply Risks — Tesla’s Core Challenge</h2>
+          <p class="mini-muted mb-3">
+            Tesla’s biggest supply chain challenge is <strong>managing risks around critical raw materials</strong>. 
+            Lithium, cobalt, and nickel are sourced from politically sensitive regions like Chile, Congo, and Indonesia. 
+            Any disruption — be it export bans, strikes, climate events, or logistic bottlenecks — can halt Gigafactory production. 
+            This makes <em>Supply Risk Management</em> a top priority in Tesla’s operations strategy.
+          </p>
+          <p class="text-muted mb-4">
+            This playbook offers a holistic view of risks by connecting multiple dashboards. Each module plays a role in mitigating 
+            the overall supply risk:
+          </p>
+        
+          <!-- Dashboard Contribution Cards -->
+          <div class="row g-3">
+            <div class="col-md-6 col-lg-3">
+              <div class="card pastel-card p-3 h-100">
+                <h6 class="text-primary">Demand Forecasting</h6>
+                <p class="mini-muted">Accurately predicts demand to avoid sudden shortages that amplify risk exposure.</p>
+              </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+              <div class="card pastel-card p-3 h-100">
+                <h6 class="text-success">Inventory Management</h6>
+                <p class="mini-muted">Keeps safety stock levels and buffer calculations to reduce impact of delayed suppliers.</p>
+              </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+              <div class="card pastel-card p-3 h-100">
+                <h6 class="text-warning">Route Optimization</h6>
+                <p class="mini-muted">Finds alternate transport routes quickly if ports are blocked or logistics are disrupted.</p>
+              </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+              <div class="card pastel-card p-3 h-100">
+                <h6 class="text-danger">Supplier Dashboard</h6>
+                <p class="mini-muted">Tracks supplier reliability, financial health, and geopolitical risks in real time.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="mb-0">Interactive, dynamic risk-to-solution map. Click any problem to view recommended, editable solutions and supporting articles.</p>
+      </div>
+
+      <div class="position-absolute top-0 end-0 p-3 d-flex">
+        <a href="home.html" class="btn btn-primary me-2 d-flex align-items-center">
+          <i class="bi bi-house-door-fill me-1"></i> Home
+        </a>
+        <a href="login.html" class="btn btn-danger d-flex align-items-center">
+          <i class="bi bi-box-arrow-right me-1"></i> Logout
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search / Filter -->
+  <div class="row mb-3">
+    <div class="col-md-6 mb-2">
+      <input id="searchInput" class="form-control search-box" placeholder="Search problems (e.g., 'tariff', 'lithium', 'shipping')" oninput="renderCards()" />
+    </div>
+    <div class="col-md-3 mb-2">
+      <select id="filterSelect" class="form-select" onchange="renderCards()">
+        <option value="">All categories</option>
+        <option value="trade">Trade / Tariffs</option>
+        <option value="raw_material">Raw Material</option>
+        <option value="logistics">Logistics</option>
+        <option value="semiconductor">Semiconductors</option>
+        <option value="ai">AI / Hardware</option>
+      </select>
+    </div>
+    <div class="col-md-3 text-md-end mb-2">
+      <button class="btn btn-sm btn-outline-secondary" onclick="expandAll(false)">Collapse all</button>
+      <button class="btn btn-sm btn-outline-success" onclick="expandAll(true)">Show all solutions</button>
+    </div>
+  </div>
+
+  <!-- Cards container -->
+  <div id="cardsContainer" class="row"></div>
+
+  <!-- Modal: More Info -->
+  <div class="modal fade" id="infoModal" tabindex="-1" aria-labelledby="infoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="infoModalLabel">Risk — Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <h6 id="modalProblemTitle"></h6>
+          <p id="modalProblemDesc" class="small text-muted"></p>
+
+          <div class="mb-3">
+            <strong>Proposed Dynamic Solution</strong>
+            <p id="modalSolution" class="mb-0"></p>
+          </div>
+
+          <div class="mb-3">
+            <strong>Related Articles</strong>
+            <ul id="modalLinks"></ul>
+          </div>
+
+          <div>
+            <strong>Trend / Severity (sample)</strong>
+            <canvas id="modalChart" height="120"></canvas>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+          <button id="editSolutionBtn" class="btn btn-primary">Edit Solution (inline)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Designed by <strong>Shravya Sri</strong> under guidance of <strong>Ms. Nikhat Afshan</strong>, Faculty of ICFAI Business School | Group 3, SCM D MBA 2026
+  </footer>
+
+  <!-- JS (dynamic data & functionality) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // --- Dynamic problems array (you can update / add more) ---
+    const problems = [
+      {
+        id: 'tariffs',
+        title: 'Tariff-induced Disruptions & Trade Policy Risk',
+        category: 'trade',
+        severity: 8,
+        short: 'Tariff changes increase costs and cause supply delays across regions, impacting imported components and parts.',
+        solution: 'Diversify suppliers, increase local production in target markets, and maintain tariff impact buffers in inventory planning.',
+        links: [
+          { title: 'Example: Tariff impacts & trade risks', url: 'https://www.reuters.com/business/autos-transportation/tesla-berlin-suspend-most-production-two-weeks-over-red-sea-supply-gap-2024-01-11/' }
+        ],
+        trend: [6,7,8,8,9] // mock trend values
+      },
+      {
+        id: 'lithium',
+        title: 'Raw Material Shortages (Lithium / Nickel / Cobalt)',
+        category: 'raw_material',
+        severity: 9,
+        short: 'Concentration of critical minerals (lithium, nickel) and supplier licensing issues cause price spikes and supply risk.',
+        solution: 'Secure long-term contracts, diversify sourcing countries, invest in recycling & substitute chemistries, and pursue vertical integration.',
+        links: [
+          { title: 'CATL mine idling & lithium prices', url: 'https://www.investors.com/news/tesla-supplier-catl-idles-mine-lithium-stocks-alb-sqm/' },
+          { title: 'Nickel market concentration (FT)', url: 'https://www.ft.com/content/31851126-370f-4434-a0e8-904bd869bcf3' }
+        ],
+        trend: [7,8,9,9,10]
+      },
+      {
+        id: 'shipping',
+        title: 'Shipping & Route Disruptions (e.g., Red Sea incidents)',
+        category: 'logistics',
+        severity: 8,
+        short: 'Geopolitical incidents and shipping route disruptions increase lead times and create part shortages.',
+        solution: 'Create alternative routing, buffer inventory in region hubs, and simulate route risk in procurement planning.',
+        links: [
+          { title: 'Production suspension due to Red Sea supply gap (Reuters)', url: 'https://www.reuters.com/business/autos-transportation/tesla-berlin-suspend-most-production-two-weeks-over-red-sea-supply-gap-2024-01-11/' }
+        ],
+        trend: [5,6,7,8,8]
+      },
+      {
+        id: 'semiconductor',
+        title: 'Semiconductor Shortages & Port Congestion',
+        category: 'semiconductor',
+        severity: 7,
+        short: 'Global chip shortages and port bottlenecks reduce production capability and increase uncertainty in timelines.',
+        solution: 'Hedge supplier exposure, maintain multi-sourcing for chips, and adopt flexible manufacturing schedules.',
+        links: [
+          { title: 'Semiconductor & port challenges (SupplyChainDive)', url: 'https://www.supplychaindive.com/news/tesla-production-automotive-supply-chain-battery-EV-semiconductor-ports/599159/' }
+        ],
+        trend: [6,6,7,7,8]
+      },
+      {
+        id: 'ai_hardware',
+        title: 'AI / Hardware Strategy & Rare-earth Controls',
+        category: 'ai',
+        severity: 7,
+        short: 'Shifts in AI hardware strategy, talent movement, and export controls on magnets/hardware affect production and R&D timelines.',
+        solution: 'Adopt flexible sourcing for AI chips, invest in in-house capability where strategic, and pre-clear export controls where necessary.',
+        links: [
+          { title: 'China export controls on rare-earth magnets (Business Insider)', url: 'https://www.businessinsider.com/elon-musk-china-tesla-optimus-magnets-not-military-use-2025-4' },
+          { title: 'Dojo & AI talent movement (The Verge)', url: 'https://www.theverge.com/tesla/756709/tesla-dojo-ai-talent-exodus-elon-musk' }
+        ],
+        trend: [4,5,6,7,7]
+      }
+    ];
+
+    // Bootstrap modal instance references
+    const infoModalEl = document.getElementById('infoModal');
+    const infoModal = new bootstrap.Modal(infoModalEl);
+
+    // Chart variable for the modal chart (reused)
+    let modalChart = null;
+
+    // Render cards according to search and filter
+    function renderCards() {
+      const container = document.getElementById('cardsContainer');
+      const search = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filter = document.getElementById('filterSelect').value;
+
+      container.innerHTML = '';
+
+      const filtered = problems.filter(p => {
+        const matchesSearch = !search || (p.title + ' ' + p.short + ' ' + p.solution).toLowerCase().includes(search);
+        const matchesFilter = !filter || p.category === filter;
+        return matchesSearch && matchesFilter;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = '<div class="col-12"><div class="alert alert-warning">No matching problems. Try a different keyword or category.</div></div>';
+        return;
+      }
+
+      filtered.forEach(p => {
+        const col = document.createElement('div');
+        col.className = 'col-md-6';
+        col.innerHTML = `
+          <div class="method-card">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <h5>${p.title}</h5>
+                <div class="mb-2"><span class="tag">${p.category}</span> <span class="badge bg-${p.severity>=8?'danger':p.severity>=6?'warning':'secondary'} severity-badge">Severity ${p.severity}/10</span></div>
+                <p class="mb-2 text-muted">${p.short}</p>
+              </div>
+              <div class="text-end">
+                <button class="btn btn-sm btn-outline-info mb-2" onclick="openInfo('${p.id}')">More Info</button>
+                <br/>
+                <button class="btn btn-sm btn-success btn-solution" data-id="${p.id}" onclick="toggleSolution(event)">Show Solution</button>
+              </div>
+            </div>
+            <div id="solution-${p.id}" class="mt-3" style="display:none;">
+              <h6>Proposed Solution</h6>
+              <p class="mb-0">${p.solution}</p>
+            </div>
+          </div>
+        `;
+        container.appendChild(col);
+      });
+    }
+
+    // Toggle the inline solution on a card
+    function toggleSolution(e) {
+      const id = e.currentTarget.getAttribute('data-id');
+      const el = document.getElementById('solution-' + id);
+      if (!el) return;
+      if (el.style.display === 'none' || !el.style.display) {
+        el.style.display = 'block';
+        e.currentTarget.textContent = 'Hide Solution';
+        e.currentTarget.classList.remove('btn-success');
+        e.currentTarget.classList.add('btn-outline-secondary');
+      } else {
+        el.style.display = 'none';
+        e.currentTarget.textContent = 'Show Solution';
+        e.currentTarget.classList.remove('btn-outline-secondary');
+        e.currentTarget.classList.add('btn-success');
+      }
+    }
+
+    // Expand or collapse all solutions
+    function expandAll(show) {
+      problems.forEach(p => {
+        const el = document.getElementById('solution-' + p.id);
+        const btn = document.querySelector(`[data-id="${p.id}"]`);
+        if (el) el.style.display = show ? 'block' : 'none';
+        if (btn) {
+          btn.textContent = show ? 'Hide Solution' : 'Show Solution';
+          btn.classList.toggle('btn-success', !show);
+          btn.classList.toggle('btn-outline-secondary', show);
+        }
+      });
+    }
+
+    // Open modal with problem details and links
+    function openInfo(id) {
+      const p = problems.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('modalProblemTitle').innerText = p.title;
+      document.getElementById('modalProblemDesc').innerText = p.short;
+      document.getElementById('modalSolution').innerText = p.solution;
+
+      // links
+      const linksUl = document.getElementById('modalLinks');
+      linksUl.innerHTML = '';
+      (p.links || []).forEach(l => {
+        const li = document.createElement('li');
+        li.innerHTML = `<a href="${l.url}" target="_blank" rel="noopener">${l.title}</a>`;
+        linksUl.appendChild(li);
+      });
+
+      // Show modal
+      infoModal.show();
+
+      // draw chart with trend
+      setTimeout(() => {
+        const ctx = document.getElementById('modalChart').getContext('2d');
+        if (modalChart) modalChart.destroy();
+        modalChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: ['T-4','T-3','T-2','T-1','Now'],
+            datasets: [{
+              label: 'Risk Trend',
+              data: p.trend,
+              borderColor: '#ef6c00',
+              tension: 0.3,
+              fill: false,
+              pointRadius: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: false, suggestedMin: 0, suggestedMax: 10 }
+            }
+          }
+        });
+      }, 150);
+    }
+
+    // allow editing solution from modal (simple inline edit)
+    document.getElementById('editSolutionBtn').addEventListener('click', function(){
+      const title = document.getElementById('modalProblemTitle').innerText;
+      const p = problems.find(x => x.title === title);
+      if (!p) return;
+      const newText = prompt('Edit solution text for: ' + p.title, p.solution);
+      if (newText !== null) {
+        p.solution = newText.trim() || p.solution;
+        // refresh cards and modal
+        renderCards();
+        document.getElementById('modalSolution').innerText = p.solution;
+      }
+    });
+
+    // logout
+    function logout() {
+      window.location.href = 'home.html';
+    }
+
+    // initial render
+    createInitialState();
+
+    function createInitialState(){
+      renderCards();
+    }
+  </script>
+</body>
+</html>

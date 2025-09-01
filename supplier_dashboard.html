@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Supplier Performance Analyzer | Tesla Virtual Supply Chain</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <style>
+    body { background:#f6f9fc; font-family:Segoe UI, Roboto, sans-serif; }
+    .card-panel{background:#fff; padding:16px; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.05);}
+    .good { background:#e6ffef; }
+    .warning { background:#fff7dd; }
+    .poor { background:#ffeaea; }
+    .badge-score { font-weight:700; padding:6px 8px; border-radius:8px; }
+    footer { text-align:center; color:#6b7280; margin-top:30px; }
+  </style>
+  <style>
+    .supplier-hero {
+      background: linear-gradient(180deg, #fdfcfb, #f9f9ff);
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(100, 120, 160, 0.1);
+      overflow: hidden;
+    }
+    .fade-in-up {
+      opacity: 0;
+      transform: translateY(8px);
+      animation: fadeInUp 700ms ease forwards;
+    }
+    @keyframes fadeInUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pastel-card { 
+      background: #ffffffd9; 
+      border-radius: 14px; 
+      border: 1px solid rgba(120,140,200,0.12); 
+    }
+    .mini-muted { font-size: .9rem; color: #6b7280; }
+  </style>
+  
+</head>
+<body class="container py-4">
+  <div class="supplier-hero p-4 p-md-5 mb-4 fade-in-up">
+    <div class="position-absolute top-0 end-0 p-3 d-flex">
+      <a href="home.html" class="btn btn-primary me-2 d-flex align-items-center">
+        <i class="bi bi-house-door-fill me-1"></i> Home
+      </a>
+      <a href="login.html" class="btn btn-danger d-flex align-items-center">
+        <i class="bi bi-box-arrow-right me-1"></i> Logout
+      </a>
+    </div>
+    <h2 class="text-primary mb-3">Supplier Dashboard — Ensuring Tesla’s Supply Stability</h2>
+    <p class="mini-muted mb-3">
+      Tesla relies on suppliers spread across continents — lithium from Chile, cobalt from the DRC, nickel from Indonesia. 
+      A single delay, export restriction, or quality issue from one supplier can stall Gigafactory production. 
+      A Supplier Dashboard provides <strong>real-time visibility</strong> into supplier reliability, 
+      helping Tesla avoid shortages before they happen.
+    </p>
+    <p class="text-muted mb-4">
+      This dashboard tracks <strong>on-time delivery rates</strong>, <strong>quality compliance</strong>, 
+      and <strong>geopolitical risk alerts</strong>. With smart alerts, Tesla can switch to backup suppliers quickly.  
+      Learn more from this article: 
+      <a href="https://www.mckinsey.com/capabilities/operations/our-insights/risk-resilience-and-rebalancing-in-global-value-chains" target="_blank">
+        McKinsey: Risk, Resilience, and Rebalancing in Global Supply Chains
+      </a>.
+    </p>
+  
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="card pastel-card p-3 text-center">
+          <h6 class="text-primary">On-Time Delivery</h6>
+          <p class="display-6 fw-bold text-success">92%</p>
+          <p class="mini-muted">Deliveries arriving as scheduled</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card pastel-card p-3 text-center">
+          <h6 class="text-primary">Quality Compliance</h6>
+          <p class="display-6 fw-bold text-success">95%</p>
+          <p class="mini-muted">Shipments meeting Tesla standards</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card pastel-card p-3 text-center">
+          <h6 class="text-primary">Risk Alerts</h6>
+          <p class="display-6 fw-bold text-danger">3 Active</p>
+          <p class="mini-muted">Export ban warnings in Congo</p>
+        </div>
+      </div>
+    </div>
+  
+    <!-- Solution Spotlight -->
+    <div class="pastel-card p-3 p-md-4 mb-3">
+      <h5 class="mb-2">Solution Spotlight: Supplier Risk Scoring & Alerts</h5>
+      <ul class="mini-muted mb-3">
+        <li><strong>Performance visibility:</strong> Track on-time delivery, quality scores, financial health.</li>
+        <li><strong>Risk scoring:</strong> Suppliers flagged if risk exceeds threshold (e.g., political unrest, strikes).</li>
+        <li><strong>Alerts:</strong> Early warnings allow Tesla to switch suppliers proactively.</li>
+      </ul>
+      <!-- Trigger buttons -->
+      <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#supplierCalcModal">
+        See Calculations
+      </button>
+      <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#supplierHowModal">
+        How These Calculations Work
+      </button>
+    </div>
+  </div>
+  <h2 class="mb-3">Supplier Performance Analyzer</h2>
+  <div class="row g-3">
+    <!-- Input Form -->
+    <div class="col-lg-4">
+      <div class="card-panel">
+        <h5>Add New Supplier</h5>
+        <form id="supplierForm">
+          <div class="mb-2">
+            <label class="form-label">Supplier Name</label>
+            <input type="text" id="name" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Total Deliveries</label>
+            <input type="number" id="deliveries" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">On-Time Deliveries</label>
+            <input type="number" id="onTime" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Units Supplied</label>
+            <input type="number" id="units" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Defective Units</label>
+            <input type="number" id="defective" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Avg Lead Time (days)</label>
+            <input type="number" id="lead" class="form-control" required>
+          </div>
+          <button class="btn btn-danger w-100 mt-2">Add Supplier</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Table & Explanation -->
+    <div class="col-lg-8">
+      <div class="card-panel mb-3">
+        <h5>Supplier Performance Table</h5>
+        <div class="table-responsive" style="max-height:400px; overflow:auto;">
+          <table class="table table-sm table-hover" id="supplierTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Supplier</th>
+                <th>On-Time %</th>
+                <th>Defect Rate %</th>
+                <th>Avg Lead Time</th>
+                <th>Units</th>
+                <th>Score</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card-panel">
+        <h5>Formula & Calculations</h5>
+        <div id="explanation" class="small text-muted">Add a supplier to see calculation details here.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Designed by <strong>Shravya Sri</strong> | Tesla Virtual Supply Chain Playbook
+  </footer>
+<!-- ===== Supplier Modals: "See Calculations" + "How These Calculations Work" ===== -->
+
+<!-- Modal 1: See Calculations -->
+<div class="modal fade" id="supplierCalcModal" tabindex="-1" aria-labelledby="supplierCalcLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 id="supplierCalcLabel" class="modal-title">See Calculations — Supplier KPIs & Composite Score</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        <p class="text-muted mb-3">Enter quick figures to compute <strong>On-Time Delivery</strong>, <strong>Quality Compliance</strong>, and a weighted <strong>Supplier Score</strong> (higher = better, lower risk).</p>
+
+        <div class="row g-3">
+          <!-- OTD inputs -->
+          <div class="col-md-6">
+            <div class="card p-3 border-0 shadow-sm">
+              <h6 class="mb-2">On-Time Delivery (OTD)</h6>
+              <div class="row g-2">
+                <div class="col-6">
+                  <label class="form-label">On-time deliveries</label>
+                  <input id="sd_on_time" type="number" class="form-control" value="920" min="0">
+                </div>
+                <div class="col-6">
+                  <label class="form-label">Total deliveries</label>
+                  <input id="sd_total_del" type="number" class="form-control" value="1000" min="0">
+                </div>
+              </div>
+              <div class="mt-2 small text-muted">OTD% = On-time ÷ Total × 100</div>
+            </div>
+          </div>
+
+          <!-- Quality inputs -->
+          <div class="col-md-6">
+            <div class="card p-3 border-0 shadow-sm">
+              <h6 class="mb-2">Quality Compliance</h6>
+              <div class="row g-2">
+                <div class="col-6">
+                  <label class="form-label">Pass shipments</label>
+                  <input id="sd_quality_pass" type="number" class="form-control" value="950" min="0">
+                </div>
+                <div class="col-6">
+                  <label class="form-label">Total inspected</label>
+                  <input id="sd_quality_total" type="number" class="form-control" value="1000" min="0">
+                </div>
+              </div>
+              <div class="mt-2 small text-muted">Quality% = Pass ÷ Total × 100</div>
+            </div>
+          </div>
+
+          <!-- Context scores -->
+          <div class="col-md-6">
+            <div class="card p-3 border-0 shadow-sm">
+              <h6 class="mb-2">Location / Geopolitical Score</h6>
+              <label class="form-label">Location score (0–100, higher = more stable)</label>
+              <input id="sd_loc_score" type="number" class="form-control" value="70" min="0" max="100" step="1">
+              <div class="mt-2 small text-muted">Example factors: political stability, export rules, logistics reliability.</div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="card p-3 border-0 shadow-sm">
+              <h6 class="mb-2">Financial Health Score</h6>
+              <label class="form-label">Financial score (0–100)</label>
+              <input id="sd_fin_score" type="number" class="form-control" value="80" min="0" max="100" step="1">
+              <div class="mt-2 small text-muted">Example factors: credit rating, liquidity, audit flags.</div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-3">
+
+        <!-- Results -->
+        <div class="row g-3">
+          <div class="col-md-3">
+            <div class="card p-3 text-center border-0 shadow-sm">
+              <div class="small text-muted">OTD%</div>
+              <div id="sd_res_otd" class="fs-4 fw-bold">—</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card p-3 text-center border-0 shadow-sm">
+              <div class="small text-muted">Quality%</div>
+              <div id="sd_res_quality" class="fs-4 fw-bold">—</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card p-3 text-center border-0 shadow-sm">
+              <div class="small text-muted">Supplier Score</div>
+              <div id="sd_res_score" class="fs-4 fw-bold">—</div>
+              <div class="small text-muted">Weights: 0.4 OTD, 0.3 Quality, 0.2 Location, 0.1 Financial</div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card p-3 text-center border-0 shadow-sm">
+              <div class="small text-muted">Risk Band</div>
+              <div id="sd_res_band" class="fs-5 fw-semibold">—</div>
+              <div id="sd_res_note" class="small text-muted">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-grid mt-3">
+          <button class="btn btn-primary" onclick="sd_calc()">Recalculate</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 2: How These Calculations Work -->
+<div class="modal fade" id="supplierHowModal" tabindex="-1" aria-labelledby="supplierHowLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 id="supplierHowLabel" class="modal-title">How These Calculations Work (Step-by-Step)</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        <ol class="mb-3">
+          <li class="mb-2">
+            <strong>On-Time Delivery (OTD%)</strong><br>
+            <code>OTD% = (On-time Deliveries ÷ Total Deliveries) × 100</code>
+          </li>
+          <li class="mb-2">
+            <strong>Quality Compliance (%)</strong><br>
+            <code>Quality% = (Shipments Passing QC ÷ Total Inspected) × 100</code>
+          </li>
+          <li class="mb-2">
+            <strong>Context Scores (0–100)</strong><br>
+            <em>Location</em> = stability of supplier’s region (higher = safer).<br>
+            <em>Financial</em> = credit/liquidity strength (higher = healthier).
+          </li>
+          <li class="mb-2">
+            <strong>Composite Supplier Score</strong> (higher is better, lower risk)<br>
+            <pre class="bg-light p-3 rounded-3 mb-2">Score = 0.4 × OTD% + 0.3 × Quality% + 0.2 × Location + 0.1 × Financial</pre>
+          </li>
+          <li class="mb-2">
+            <strong>Risk Banding</strong><br>
+            <code>≥ 85 → Low Risk</code> &nbsp;|&nbsp; <code>70–84.9 → Medium</code> &nbsp;|&nbsp; <code>&lt; 70 → High</code>
+          </li>
+        </ol>
+
+        <p class="mb-1"><strong>Worked Example (same defaults as the calculator):</strong></p>
+        <pre class="bg-light p-3 rounded-3 mb-0">
+Inputs:
+  On-time=920, Total=1000 → OTD%=92.0
+  Pass=950, Inspected=1000 → Quality%=95.0
+  Location=70, Financial=80
+
+Score:
+  = 0.4×92.0 + 0.3×95.0 + 0.2×70 + 0.1×80
+  = 36.8 + 28.5 + 14.0 + 8.0
+  = 87.3 → Low Risk
+        </pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Minimal JS for calculator -->
+<script>
+(function(){
+  function pct(n){ return isFinite(n) ? n.toFixed(1) + '%' : '—'; }
+  window.sd_calc = function(){
+    const onTime = parseFloat(document.getElementById('sd_on_time').value) || 0;
+    const total  = parseFloat(document.getElementById('sd_total_del').value) || 0;
+    const qPass  = parseFloat(document.getElementById('sd_quality_pass').value) || 0;
+    const qTot   = parseFloat(document.getElementById('sd_quality_total').value) || 0;
+    const loc    = parseFloat(document.getElementById('sd_loc_score').value) || 0;
+    const fin    = parseFloat(document.getElementById('sd_fin_score').value) || 0;
+
+    const otd = total > 0 ? (onTime / total) * 100 : 0;
+    const qual = qTot  > 0 ? (qPass / qTot) * 100  : 0;
+
+    const score = 0.4*otd + 0.3*qual + 0.2*loc + 0.1*fin;
+
+    let band = 'High Risk', note = 'Activate contingency / diversify.';
+    if (score >= 85){ band = 'Low Risk'; note = 'Healthy supplier; keep as primary.'; }
+    else if (score >= 70){ band = 'Medium Risk'; note = 'Monitor closely; prep backup.'; }
+
+    document.getElementById('sd_res_otd').textContent = pct(otd);
+    document.getElementById('sd_res_quality').textContent = pct(qual);
+    document.getElementById('sd_res_score').textContent = score.toFixed(1);
+    document.getElementById('sd_res_band').textContent = band;
+    document.getElementById('sd_res_note').textContent = note;
+  };
+
+  // Auto-calc when the modal opens and when inputs change
+  document.addEventListener('shown.bs.modal', (e) => {
+    if (e.target && e.target.id === 'supplierCalcModal') { sd_calc(); }
+  });
+  ['sd_on_time','sd_total_del','sd_quality_pass','sd_quality_total','sd_loc_score','sd_fin_score']
+    .forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', sd_calc);
+      else document.addEventListener('input', (ev)=>{ if (ev.target && ev.target.id===id) sd_calc();});
+    });
+})();
+</script>
+
+  <script>
+    const suppliers = [];
+
+    function computeMetrics(s){
+      let onTimePct = ((s.onTime/s.deliveries)*100).toFixed(1);
+      let defectPct = ((s.defective/s.units)*100).toFixed(2);
+
+      // Formula for Supplier Score
+      // Score = 0.4*(On-Time %) + 0.3*(100 - Defect Rate %) + 0.3*(100 - LeadTime*5)
+      let score = (
+        0.4*onTimePct +
+        0.3*(100 - defectPct) +
+        0.3*(100 - (s.lead*5))
+      ).toFixed(1);
+
+      return {...s,onTimePct,defectPct,score};
+    }
+
+    function renderTable(){
+      let tbody=document.querySelector("#supplierTable tbody");
+      tbody.innerHTML="";
+      suppliers.forEach((s,i)=>{
+        let rowClass = s.score>=80?"good":s.score>=60?"warning":"poor";
+        tbody.innerHTML += `
+          <tr class="${rowClass}">
+            <td>${i+1}</td>
+            <td>${s.name}</td>
+            <td>${s.onTimePct}%</td>
+            <td>${s.defectPct}%</td>
+            <td>${s.lead}</td>
+            <td>${s.units}</td>
+            <td><span class="badge-score ${rowClass}">${s.score}</span></td>
+          </tr>`;
+      });
+    }
+
+    function showExplanation(s){
+      document.getElementById("explanation").innerHTML=`
+        <b>Supplier:</b> ${s.name}<br>
+        <b>Step 1:</b> On-Time % = (On-Time Deliveries ÷ Total Deliveries) × 100 = (${s.onTime}/${s.deliveries}) × 100 = ${s.onTimePct}%<br>
+        <b>Step 2:</b> Defect Rate % = (Defective Units ÷ Units Supplied) × 100 = (${s.defective}/${s.units}) × 100 = ${s.defectPct}%<br>
+        <b>Step 3:</b> Supplier Score = 0.4×On-Time% + 0.3×(100 - Defect%) + 0.3×(100 - LeadTime×5)<br>
+        = 0.4×${s.onTimePct} + 0.3×${(100-s.defectPct).toFixed(2)} + 0.3×${(100-(s.lead*5))}<br>
+        = <b>${s.score}</b>
+      `;
+    }
+
+    document.getElementById("supplierForm").addEventListener("submit", function(e){
+      e.preventDefault();
+      let s={
+        name:document.getElementById("name").value,
+        deliveries:+document.getElementById("deliveries").value,
+        onTime:+document.getElementById("onTime").value,
+        units:+document.getElementById("units").value,
+        defective:+document.getElementById("defective").value,
+        lead:+document.getElementById("lead").value
+      };
+      let comp=computeMetrics(s);
+      suppliers.push(comp);
+      renderTable();
+      showExplanation(comp);
+      e.target.reset();
+    });
+
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

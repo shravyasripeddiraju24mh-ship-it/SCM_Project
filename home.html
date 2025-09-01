@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tesla Virtual Supply Chain | Home</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f6f9fc;
+      font-family: 'Segoe UI', sans-serif;
+    }
+    .dashboard-card {
+      border: none;
+      border-radius: 15px;
+      transition: 0.3s;
+    }
+    .dashboard-card:hover {
+      transform: scale(1.03);
+      box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+    .card-title {
+      color: #374151;
+    }
+    .footer {
+      text-align: center;
+      margin-top: 50px;
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+  </style>
+</head>
+<body>
+  <div class="container py-5">
+    <h1 class="text-center mb-5 text-primary">Tesla’s Virtual Supply Chain Playbook</h1>
+    <div style="position: absolute; top: 20px; right: 30px;">
+      <button onclick="logout()" class="btn btn-outline-danger">Logout</button>
+    </div>
+    <!-- Focus Problem Section -->
+<div class="container my-5">
+  <div class="card shadow-lg border-0 rounded-3">
+    <div class="card-body p-4">
+      <h2 class="text-primary mb-3">⚡ Focus Problem: Rare Earth Material Shortages</h2>
+      
+      <p class="text-muted">
+        Tesla is facing a serious challenge: the shortage of rare earth materials such as 
+        Lithium, Cobalt, Nickel, and Neodymium. These resources are the backbone of 
+        electric vehicle batteries and motors. Without a reliable supply, Tesla risks 
+        production delays, increased costs, and difficulty in meeting the growing demand 
+        for sustainable transportation.
+      </p>
+
+      <p class="text-muted">
+        This playbook is designed to address exactly these kinds of supply chain challenges. 
+        By combining demand forecasting, inventory management, supplier monitoring, 
+        logistics optimization, and risk analysis, the playbook shows how Tesla can build 
+        resilience against rare earth shortages. Think of it as a roadmap: each module in 
+        this playbook helps Tesla make smarter, faster, and more reliable decisions 
+        in the face of uncertainty.
+      </p>
+
+      <h5 class="mt-4 mb-3">📚 Learn More from These Articles</h5>
+      <ul class="list-group">
+        <li class="list-group-item">
+          <a href="https://www.reuters.com/business/autos-transportation/tesla-berlin-suspend-most-production-two-weeks-over-red-sea-supply-gap-2024-01-11/" 
+             target="_blank" class="text-decoration-none">
+            🔗 Reuters: Tesla suspends Berlin production due to supply disruptions
+          </a>
+        </li>
+        <li class="list-group-item">
+          <a href="https://www.investors.com/news/tesla-supplier-catl-idles-mine-lithium-stocks-alb-sqm/" 
+             target="_blank" class="text-decoration-none">
+            🔗 Investors.com: Lithium shortages and Tesla’s supply chain challenges
+          </a>
+        </li>
+        <li class="list-group-item">
+          <a href="https://www.ft.com/content/31851126-370f-4434-a0e8-904bd869bcf3" 
+             target="_blank" class="text-decoration-none">
+            🔗 Financial Times: Nickel market risks for EV makers
+          </a>
+        </li>
+     
+      </ul>
+    </div>
+  </div>
+</div>
+
+    <div class="row g-4">
+      <div class="col-md-4">
+        <a href="inventory.html" class="text-decoration-none">
+          <div class="card dashboard-card bg-light">
+            <div class="card-body">
+              <h5 class="card-title">Inventory Management</h5>
+              <p class="card-text">Real-time inventory metrics, simulator and dashboards with KPIs.</p>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-md-4">
+        <a href="supply_risks.html" class="text-decoration-none">
+          <div class="card dashboard-card bg-light">
+            <div class="card-body">
+              <h5 class="card-title">Supply Chain Risks</h5>
+              <p class="card-text">View real-world Tesla supply chain problems and dynamic solutions.</p>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-md-4">
+        <a href="demand_forecasting.html" class="text-decoration-none">
+          <div class="card dashboard-card bg-light">
+            <div class="card-body">
+              <h5 class="card-title">Predictive Demand Tool</h5>
+              <p class="card-text">Forecast demand based on historic and external factors.</p>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-md-4">
+        <a href="route_optimizer.html" class="text-decoration-none">
+          <div class="card dashboard-card bg-light">
+            <div class="card-body">
+              <h5 class="card-title">Logistics Route Optimization</h5>
+              <p class="card-text">Optimize delivery routes based on fuel, time, and traffic data.</p>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <div class="col-md-4">
+        <a href="supplier_dashboard.html" class="text-decoration-none">
+          <div class="card dashboard-card bg-light">
+            <div class="card-body">
+              <h5 class="card-title">Supplier Performance</h5>
+              <p class="card-text">Analyze supplier metrics like lead time, quality, compliance.</p>
+            </div>
+          </div>
+        </a>
+      </div>
+
+
+
+   
+    </div>
+
+    <div class="footer mt-5">
+      <p>Designed by <strong>Shravya Sri</strong> under guidance of <strong>Ms. Nikhat Afshan</strong>, Faculty of ICFAI Business School | Group 3, SCM D MBA 2026</p>
+    </div>
+  </div>
+  
+</body>
+<script>
+  function logout() {
+    window.location.href = "login.html";
+  }
+</script>
+</html>
